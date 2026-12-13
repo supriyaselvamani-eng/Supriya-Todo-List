@@ -1,0 +1,269 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supriya | To-Do List</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2ff;
+    min-height: 100vh;
+    padding: 30px 15px;
+}
+
+.container {
+    max-width: 550px;
+    margin: 40px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+h1 {
+    text-align: center;
+    color: #263675;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #777;
+    margin-bottom: 25px;
+}
+
+.input-area {
+    display: flex;
+    gap: 10px;
+}
+
+input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+button {
+    border: none;
+    padding: 11px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.add-btn {
+    background: #263675;
+    color: white;
+}
+
+ul {
+    list-style: none;
+    margin-top: 25px;
+}
+
+li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #f4f6ff;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+}
+
+.task-text {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+.completed .task-text {
+    text-decoration: line-through;
+    color: #999;
+}
+
+.actions {
+    display: flex;
+    gap: 5px;
+}
+
+.done-btn {
+    background: #16a34a;
+    color: white;
+}
+
+.edit-btn {
+    background: #f59e0b;
+    color: white;
+}
+
+.delete-btn {
+    background: #dc2626;
+    color: white;
+}
+
+#empty {
+    text-align: center;
+    color: #888;
+    margin-top: 25px;
+}
+
+@media(max-width: 480px) {
+    .container {
+        padding: 20px;
+    }
+
+    li {
+        flex-wrap: wrap;
+    }
+
+    .actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>My To-Do List</h1>
+    <p class="subtitle">Organize your daily tasks!</p>
+
+    <div class="input-area">
+        <input type="text" id="taskInput"
+        placeholder="Enter a new task">
+
+        <button class="add-btn" onclick="addTask()">
+            Add
+        </button>
+    </div>
+
+    <ul id="taskList"></ul>
+
+    <p id="empty">No tasks yet. Add your first task!</p>
+
+</div>
+
+<script>
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function displayTasks() {
+    const list = document.getElementById("taskList");
+    const empty = document.getElementById("empty");
+
+    list.innerHTML = "";
+
+    empty.style.display = tasks.length === 0 ? "block" : "none";
+
+    tasks.forEach((task, index) => {
+
+        const li = document.createElement("li");
+
+        if (task.completed) {
+            li.classList.add("completed");
+        }
+
+        const span = document.createElement("span");
+        span.className = "task-text";
+        span.textContent = task.text;
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const done = document.createElement("button");
+        done.className = "done-btn";
+        done.textContent = task.completed ? "Undo" : "Done";
+        done.onclick = () => toggleTask(index);
+
+        const edit = document.createElement("button");
+        edit.className = "edit-btn";
+        edit.textContent = "Edit";
+        edit.onclick = () => editTask(index);
+
+        const del = document.createElement("button");
+        del.className = "delete-btn";
+        del.textContent = "Delete";
+        del.onclick = () => deleteTask(index);
+
+        actions.append(done, edit, del);
+        li.append(span, actions);
+        list.appendChild(li);
+    });
+}
+
+function addTask() {
+    const input = document.getElementById("taskInput");
+    const text = input.value.trim();
+
+    if (text === "") {
+        alert("Please enter a task!");
+        return;
+    }
+
+    tasks.push({
+        text: text,
+        completed: false
+    });
+
+    input.value = "";
+    saveTasks();
+    displayTasks();
+}
+
+function toggleTask(index) {
+    tasks[index].completed = !tasks[index].completed;
+    saveTasks();
+    displayTasks();
+}
+
+function editTask(index) {
+    const updated = prompt("Edit your task:", tasks[index].text);
+
+    if (updated !== null && updated.trim() !== "") {
+        tasks[index].text = updated.trim();
+        saveTasks();
+        displayTasks();
+    }
+}
+
+function deleteTask(index) {
+    if (confirm("Delete this task?")) {
+        tasks.splice(index, 1);
+        saveTasks();
+        displayTasks();
+    }
+}
+
+document.getElementById("taskInput")
+.addEventListener("keypress", function(event) {
+    if (event.key === "Enter") {
+        addTask();
+    }
+});
+
+displayTasks();
+
+</script>
+
+</body>
+</html>
